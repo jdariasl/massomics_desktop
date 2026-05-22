@@ -28,9 +28,15 @@ from app.auth_handlers import (
 )
 from app.analysis_handlers import (
     add_selected_family_handler,
+    add_selected_material_handler,
+    add_analysis_group_handler,
     clear_selected_families_handler,
+    clear_selected_materials_handler,
+    clear_analysis_group_handler,
     initialize_analysis_view_for_project,
     run_pca_analysis_handler,
+    select_all_materials_handler,
+    select_all_families_handler,
 )
 from app.project_handlers import (
     browse_csv_handler,
@@ -317,6 +323,12 @@ def main(page: ft.Page):
     current_project: Project | None = None
     database_error = ""
     selected_analysis_families: list[str] = []
+    analysis_available_families: list[str] = []
+    selected_analysis_materials: list[str] = []
+    analysis_available_materials: list[str] = []
+    analysis_group_1: list[str] = []
+    analysis_group_2: list[str] = []
+    analysis_available_experimental_groups: list[str] = []
 
     status = ft.Text(value="Not signed in", color=ft.Colors.GREY_700)
     name_text = ft.Text(value="", size=18, weight=ft.FontWeight.W_600)
@@ -348,8 +360,23 @@ def main(page: ft.Page):
 
     analysis_title = ft.Text(value="", size=30, weight=ft.FontWeight.BOLD)
     analysis_csv_path = ft.Text(value="", color=ft.Colors.GREY_700)
+    analysis_method_group = ft.RadioGroup(
+        value="pca",
+        content=ft.Row(
+            controls=[
+                ft.Radio(value="pca", label="PCA"),
+                ft.Radio(value="pls_da", label="PLS-DA"),
+            ]
+        ),
+    )
     analysis_family_dropdown = ft.Dropdown(label="Lipid family", width=320)
-    analysis_selected_families_text = ft.Text(value="Selected families: all")
+    analysis_selected_families_text = ft.Text(value="Selected families: none")
+    analysis_material_dropdown = ft.Dropdown(label="Biological material", width=240)
+    analysis_selected_materials_text = ft.Text(value="Selected biological materials: none")
+    analysis_group_1_dropdown = ft.Dropdown(label="Experimental group for class 1", width=320)
+    analysis_group_1_text = ft.Text(value="Analysis group 1: none")
+    analysis_group_2_dropdown = ft.Dropdown(label="Experimental group for class 2", width=320)
+    analysis_group_2_text = ft.Text(value="Analysis group 2: none")
     pca_components_dropdown = ft.Dropdown(
         label="PCA components",
         width=200,
@@ -372,7 +399,6 @@ def main(page: ft.Page):
         border_radius=8,
         width=980,
     )
-    analysis_group_legend_rows = ft.Column(spacing=8)
 
     app_header_title = ft.Text(value="Projects", size=28, weight=ft.FontWeight.BOLD)
     back_button = ft.TextButton(content="Back to projects", visible=False)
@@ -534,37 +560,143 @@ def main(page: ft.Page):
         render_screen()
 
     def open_analysis_screen(project: Project) -> None:
-        nonlocal current_screen, current_project, selected_analysis_families
+        nonlocal current_screen, current_project, selected_analysis_families, analysis_available_families, selected_analysis_materials, analysis_group_1, analysis_group_2, analysis_available_materials, analysis_available_experimental_groups
 
         current_project = project
-        selected_analysis_families = initialize_analysis_view_for_project(
+        (
+            selected_analysis_families,
+            analysis_available_families,
+            selected_analysis_materials,
+            analysis_group_1,
+            analysis_group_2,
+        ) = initialize_analysis_view_for_project(
             project=project,
             analysis_title=analysis_title,
             analysis_csv_path=analysis_csv_path,
             analysis_family_dropdown=analysis_family_dropdown,
             analysis_selected_families_text=analysis_selected_families_text,
+            analysis_material_dropdown=analysis_material_dropdown,
+            analysis_selected_materials_text=analysis_selected_materials_text,
+            analysis_method_group=analysis_method_group,
+            analysis_group_1_dropdown=analysis_group_1_dropdown,
+            analysis_group_2_dropdown=analysis_group_2_dropdown,
+            analysis_group_1_text=analysis_group_1_text,
+            analysis_group_2_text=analysis_group_2_text,
             pca_components_dropdown=pca_components_dropdown,
             analysis_status_text=analysis_status_text,
             analysis_error_text=analysis_error_text,
             pca_plot_image=pca_plot_image,
             pca_loadings_plot_image=pca_loadings_plot_image,
-            analysis_group_legend_rows=analysis_group_legend_rows,
         )
+        analysis_available_materials = [
+            option.key if option.key is not None else option.text
+            for option in analysis_material_dropdown.options
+        ]
+        analysis_available_experimental_groups = [
+            option.key if option.key is not None else option.text
+            for option in analysis_group_1_dropdown.options
+        ]
         current_screen = "analysis"
         render_screen()
 
     def add_selected_family(_: ft.ControlEvent) -> None:
         if add_selected_family_handler(
             selected_analysis_families=selected_analysis_families,
+            available_families=analysis_available_families,
             analysis_family_dropdown=analysis_family_dropdown,
             analysis_selected_families_text=analysis_selected_families_text,
         ):
             page.update()
 
+    def select_all_families(_: ft.ControlEvent) -> None:
+        nonlocal selected_analysis_families
+
+        selected_analysis_families = select_all_families_handler(
+            available_families=analysis_available_families,
+            analysis_selected_families_text=analysis_selected_families_text,
+        )
+        page.update()
+
+    def add_selected_material(_: ft.ControlEvent) -> None:
+        if add_selected_material_handler(
+            selected_analysis_materials=selected_analysis_materials,
+            available_materials=analysis_available_materials,
+            analysis_material_dropdown=analysis_material_dropdown,
+            analysis_selected_materials_text=analysis_selected_materials_text,
+        ):
+            page.update()
+
+    def select_all_materials(_: ft.ControlEvent) -> None:
+        nonlocal selected_analysis_materials
+
+        selected_analysis_materials = select_all_materials_handler(
+            available_materials=analysis_available_materials,
+            analysis_selected_materials_text=analysis_selected_materials_text,
+        )
+        page.update()
+
+    def clear_selected_materials(_: ft.ControlEvent) -> None:
+        nonlocal selected_analysis_materials
+
+        selected_analysis_materials = clear_selected_materials_handler(
+            available_materials=analysis_available_materials,
+            analysis_selected_materials_text=analysis_selected_materials_text,
+        )
+        page.update()
+
+    def add_analysis_group_1(_: ft.ControlEvent) -> None:
+        if add_analysis_group_handler(
+            selected_groups=analysis_group_1,
+            other_selected_groups=analysis_group_2,
+            available_groups=analysis_available_experimental_groups,
+            source_dropdown=analysis_group_1_dropdown,
+            other_dropdown=analysis_group_2_dropdown,
+            target_text=analysis_group_1_text,
+            title="Analysis group 1",
+        ):
+            page.update()
+
+    def clear_analysis_group_1(_: ft.ControlEvent) -> None:
+        nonlocal analysis_group_1
+
+        analysis_group_1 = clear_analysis_group_handler(
+            available_groups=analysis_available_experimental_groups,
+            other_selected_groups=analysis_group_2,
+            target_dropdown=analysis_group_2_dropdown,
+            title="Analysis group 1",
+            target_text=analysis_group_1_text,
+        )
+        page.update()
+
+    def add_analysis_group_2(_: ft.ControlEvent) -> None:
+        if add_analysis_group_handler(
+            selected_groups=analysis_group_2,
+            other_selected_groups=analysis_group_1,
+            available_groups=analysis_available_experimental_groups,
+            source_dropdown=analysis_group_2_dropdown,
+            other_dropdown=analysis_group_1_dropdown,
+            target_text=analysis_group_2_text,
+            title="Analysis group 2",
+        ):
+            page.update()
+
+    def clear_analysis_group_2(_: ft.ControlEvent) -> None:
+        nonlocal analysis_group_2
+
+        analysis_group_2 = clear_analysis_group_handler(
+            available_groups=analysis_available_experimental_groups,
+            other_selected_groups=analysis_group_1,
+            target_dropdown=analysis_group_1_dropdown,
+            title="Analysis group 2",
+            target_text=analysis_group_2_text,
+        )
+        page.update()
+
     def clear_selected_families(_: ft.ControlEvent) -> None:
         nonlocal selected_analysis_families
 
         selected_analysis_families = clear_selected_families_handler(
+            available_families=analysis_available_families,
             analysis_selected_families_text=analysis_selected_families_text,
         )
         page.update()
@@ -573,7 +705,11 @@ def main(page: ft.Page):
         await run_pca_analysis_handler(
             page=page,
             current_project=current_project,
+            analysis_method=analysis_method_group.value or "pca",
             selected_analysis_families=selected_analysis_families,
+            selected_analysis_materials=selected_analysis_materials,
+            analysis_group_1=analysis_group_1,
+            analysis_group_2=analysis_group_2,
             pca_components_dropdown=pca_components_dropdown,
             analysis_status_text=analysis_status_text,
             analysis_error_text=analysis_error_text,
@@ -751,17 +887,31 @@ def main(page: ft.Page):
     analysis_view = build_analysis_view(
         analysis_title=analysis_title,
         analysis_csv_path=analysis_csv_path,
+        analysis_method_group=analysis_method_group,
         analysis_family_dropdown=analysis_family_dropdown,
         add_selected_family=add_selected_family,
+        select_all_families=select_all_families,
         clear_selected_families=clear_selected_families,
         analysis_selected_families_text=analysis_selected_families_text,
+        analysis_material_dropdown=analysis_material_dropdown,
+        add_selected_material=add_selected_material,
+        select_all_materials=select_all_materials,
+        clear_selected_materials=clear_selected_materials,
+        analysis_selected_materials_text=analysis_selected_materials_text,
+        analysis_group_1_dropdown=analysis_group_1_dropdown,
+        add_analysis_group_1=add_analysis_group_1,
+        clear_analysis_group_1=clear_analysis_group_1,
+        analysis_group_1_text=analysis_group_1_text,
+        analysis_group_2_dropdown=analysis_group_2_dropdown,
+        add_analysis_group_2=add_analysis_group_2,
+        clear_analysis_group_2=clear_analysis_group_2,
+        analysis_group_2_text=analysis_group_2_text,
         pca_components_dropdown=pca_components_dropdown,
         run_pca_analysis=run_pca_analysis,
         analysis_status_text=analysis_status_text,
         analysis_error_text=analysis_error_text,
         pca_plot_image=pca_plot_image,
         pca_loadings_plot_image=pca_loadings_plot_image,
-        analysis_group_legend_rows=analysis_group_legend_rows,
     )
 
     app_screen = build_app_shell(

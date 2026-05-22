@@ -123,17 +123,31 @@ def build_create_project_view(
 def build_analysis_view(
     analysis_title: ft.Text,
     analysis_csv_path: ft.Text,
+    analysis_method_group: ft.RadioGroup,
     analysis_family_dropdown: ft.Dropdown,
     add_selected_family,
+    select_all_families,
     clear_selected_families,
     analysis_selected_families_text: ft.Text,
+    analysis_material_dropdown: ft.Dropdown,
+    add_selected_material,
+    select_all_materials,
+    clear_selected_materials,
+    analysis_selected_materials_text: ft.Text,
+    analysis_group_1_dropdown: ft.Dropdown,
+    add_analysis_group_1,
+    clear_analysis_group_1,
+    analysis_group_1_text: ft.Text,
+    analysis_group_2_dropdown: ft.Dropdown,
+    add_analysis_group_2,
+    clear_analysis_group_2,
+    analysis_group_2_text: ft.Text,
     pca_components_dropdown: ft.Dropdown,
     run_pca_analysis,
     analysis_status_text: ft.Text,
     analysis_error_text: ft.Text,
     pca_plot_image: ft.Image,
     pca_loadings_plot_image: ft.Image,
-    analysis_group_legend_rows: ft.Column,
 ) -> ft.Container:
     return ft.Container(
         expand=True,
@@ -144,6 +158,7 @@ def build_analysis_view(
             controls=[
                 analysis_title,
                 analysis_csv_path,
+                analysis_method_group,
                 ft.Row(
                     controls=[
                         analysis_family_dropdown,
@@ -151,6 +166,11 @@ def build_analysis_view(
                             content="Add family",
                             icon=ft.Icons.ADD,
                             on_click=add_selected_family,
+                        ),
+                        ft.OutlinedButton(
+                            content="Select all families",
+                            icon=ft.Icons.DONE_ALL,
+                            on_click=select_all_families,
                         ),
                         ft.TextButton(
                             content="Clear families",
@@ -161,9 +181,60 @@ def build_analysis_view(
                 analysis_selected_families_text,
                 ft.Row(
                     controls=[
+                        analysis_material_dropdown,
+                        ft.OutlinedButton(
+                            content="Add material",
+                            icon=ft.Icons.ADD,
+                            on_click=add_selected_material,
+                        ),
+                        ft.OutlinedButton(
+                            content="Select all materials",
+                            icon=ft.Icons.DONE_ALL,
+                            on_click=select_all_materials,
+                        ),
+                        ft.TextButton(
+                            content="Clear materials",
+                            on_click=clear_selected_materials,
+                        ),
+                    ]
+                ),
+                analysis_selected_materials_text,
+                ft.Text("Analysis groups for supervised methods", weight=ft.FontWeight.BOLD),
+                ft.Row(
+                    controls=[
+                        analysis_group_1_dropdown,
+                        ft.OutlinedButton(
+                            content="Add to group 1",
+                            icon=ft.Icons.GROUP_ADD,
+                            on_click=add_analysis_group_1,
+                        ),
+                        ft.TextButton(
+                            content="Clear group 1",
+                            on_click=clear_analysis_group_1,
+                        ),
+                    ]
+                ),
+                analysis_group_1_text,
+                ft.Row(
+                    controls=[
+                        analysis_group_2_dropdown,
+                        ft.OutlinedButton(
+                            content="Add to group 2",
+                            icon=ft.Icons.GROUP_ADD,
+                            on_click=add_analysis_group_2,
+                        ),
+                        ft.TextButton(
+                            content="Clear group 2",
+                            on_click=clear_analysis_group_2,
+                        ),
+                    ]
+                ),
+                analysis_group_2_text,
+                ft.Row(
+                    controls=[
                         pca_components_dropdown,
                         ft.FilledButton(
-                            content="Run PCA",
+                            content="Run analysis",
                             icon=ft.Icons.PLAY_ARROW,
                             on_click=run_pca_analysis,
                         ),
@@ -174,8 +245,6 @@ def build_analysis_view(
                 pca_plot_image,
                 ft.Text("Family loadings by principal component", weight=ft.FontWeight.BOLD),
                 pca_loadings_plot_image,
-                ft.Text("Experimental group color legend", weight=ft.FontWeight.BOLD),
-                analysis_group_legend_rows,
             ],
         ),
     )

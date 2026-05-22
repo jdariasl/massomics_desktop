@@ -32,8 +32,8 @@ def calc_limits(df):
 
     return limit_dict
 
-def get_metadata_from_file(file_path):
-    # Auto-detect delimiter to support both ';' and ',' CSV exports.
+
+def _read_massomics_dataframe(file_path: str) -> tuple[pd.DataFrame, str, str, str]:
     df = pd.read_csv(file_path, sep=None, engine="python")
     df.columns = [str(c).replace("\ufeff", "").strip() for c in df.columns]
 
@@ -56,6 +56,32 @@ def get_metadata_from_file(file_path):
 
     if len(df.columns) <= 3:
         raise Exception("Invalid file format: no molecule columns found after metadata columns")
+
+    return df, samples_col, exp_group_col, biological_material_col
+
+
+def get_sample_annotations_from_file(file_path: str) -> dict[str, list[str]]:
+    (
+        df,
+        samples_col,
+        exp_group_col,
+        biological_material_col,
+    ) = _read_massomics_dataframe(file_path)
+
+    return {
+        "sample_names": df[samples_col].astype(str).tolist(),
+        "experimental_groups": df[exp_group_col].astype(str).tolist(),
+        "biological_materials": df[biological_material_col].astype(str).tolist(),
+    }
+
+def get_metadata_from_file(file_path):
+    # Auto-detect delimiter to support both ';' and ',' CSV exports.
+    (
+        df,
+        samples_col,
+        exp_group_col,
+        biological_material_col,
+    ) = _read_massomics_dataframe(file_path)
 
     try:
         boundaries = calc_limits(df.iloc[:, 3:])
