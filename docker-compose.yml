@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: massomics-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: massomics_desktop
+      POSTGRES_USER: massomics
+      POSTGRES_PASSWORD: massomics
+    ports:
+      - "5432:5432"
+    volumes:
+      - massomics_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  massomics_postgres_data:
